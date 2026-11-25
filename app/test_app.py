@@ -6,10 +6,10 @@ from app import app
 
 def test_home():
     client = app.test_client()
-    response = clinent.get("/")
+    response = client.get("/")
     assert client.get("/").status_code == 200
     assert b"jenkins ci/cd working" in response.data
-    
+
 def test_healthz():
     client = app.test_client()
     assert client.get("/healthz").status_code == 200
