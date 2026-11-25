@@ -13,7 +13,7 @@ pipeline{
                 sh 'python3 -m venv .venv'
 
                 echo 'Installing dependencies'
-                sh '.venv/bin/pyhthon -m pip install - requirements.txt'
+                sh '.venv/bin/python -m pip install - requirements.txt'
             }
         }
         stage('test'){
