@@ -16,6 +16,6 @@ ENV APP_VERSION=v1
 ENV PYTHONPATH=/home/appuser/.local/lib/python3.12/site-packages
 USER appuser
 
-EXPOSE 5000
+EXPOSE 6000
 
 CMD ["gunicorn","--bind","0.0.0.0:5000","--workers","2","app:app" ]
