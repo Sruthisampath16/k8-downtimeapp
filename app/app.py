@@ -24,7 +24,7 @@ def get_db_connection():
     )
 @app.route("/")
 def home():
-    return "Hello! Jenkins Working!!"
+    return "Hello! Jenkins Working!"
 
 @app.route("/healthz")
 def healthz():
