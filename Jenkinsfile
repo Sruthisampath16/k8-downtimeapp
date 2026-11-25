@@ -16,12 +16,12 @@ pipeline{
         stage('test'){
             steps{
                 echo 'testing app'
-                sh python3 -m pytest test_app.py
+                sh 'python3 -m pytest test_app.py'
             }
         }
     }
     post{
-        sucess{echo 'runs sucessfully'}
+        success{echo 'runs sucessfully'}
         failure{echo'check the output its failed'}
         always{echo'pipeline is complete'}
     }
