@@ -24,11 +24,7 @@ def get_db_connection():
     )
 @app.route("/")
 def home():
-    return jsonify({
-      "message": "Hello from flask on k8s",
-      "version": APP_VERSION,
-      "hostname": socket.gethostname(),
-})
+    return "Hello! Jenkins Working!!"
 
 @app.route("/healthz")
 def healthz():
