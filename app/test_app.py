@@ -8,7 +8,7 @@ def test_home():
     client = app.test_client()
     response = client.get("/")
     assert client.get("/").status_code == 200
-    assert b"jenkins ci/cd working" in response.data
+    assert b"Hello! Jenkins Working!!" in response.data
 
 def test_healthz():
     client = app.test_client()
