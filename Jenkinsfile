@@ -19,7 +19,7 @@ pipeline{
         stage('test'){
             steps{
                 echo 'testing app'
-                sh 'python3 -m pytest test_app.py'
+                sh 'python3 -m pytest-pip test_app.py'
             }
         }
     }
