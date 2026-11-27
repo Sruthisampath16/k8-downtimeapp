@@ -28,7 +28,7 @@ spec:
         - name: flask-app
           image: sruthidoc07/flask-k8s-cicd:latest # replace with your Docker Hub image
           ports:
-            - containerPort: 5000
+            - containerPort: 6000
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -52,14 +52,14 @@ spec:
           readinessProbe:
             httpGet:
               path: /readyz
-              port: 5000
+              port: 6000
             initialDelaySeconds: 3
             periodSeconds: 5
             failureThreshold: 2
           livenessProbe:
             httpGet:
               path: /healthz
-              port: 5000
+              port: 6000
             initialDelaySeconds: 5
             periodSeconds: 10
             failureThreshold: 3
