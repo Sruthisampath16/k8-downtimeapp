@@ -24,7 +24,7 @@ GitHub Actions: run tests (pytest)
 GitHub Actions: build Docker image, push to Docker Hub
      │
      ▼
-Manual: kubectl set image (rolling update)
+GitHub Actions deploy job on the local self-hosted Windows runner
      │
      ▼
 Kubernetes rolls out new Flask pods one at a time
@@ -59,10 +59,10 @@ flask-k8s-cicd/
 ├── k8s/
 │   ├── deployment.yaml       # Flask Deployment: rolling update, probes, DB env vars
 │   ├── service.yaml          # Flask Service (NodePort)
-│   ├── postgres-deployment.yaml   # Postgres Deployment, backed by a PVC
-│   ├── postgres-service.yaml      # Postgres Service (ClusterIP, internal only)
-│   ├── postgres-pvc.yaml          # PersistentVolumeClaim for Postgres data
-│   └── postgres-secret.yaml       # DB credentials (Opaque Secret)
+│   ├── db-deployment.yaml   # Postgres Deployment, backed by a PVC
+│   ├── db-service.yaml      # Postgres Service (ClusterIP, internal only)
+│   ├── pvc.yaml          # PersistentVolumeClaim for Postgres data
+│   └── secret.yaml       # DB credentials (Opaque Secret)
 ├── .github/workflows/
 │   └── cicd.yaml
 ├── Dockerfile
@@ -84,33 +84,24 @@ flask-k8s-cicd/
 
 ## CI/CD pipeline
 
-Two automated jobs run on every push to `main`:
-1. **test** — pytest against all three routes
-2. **build-and-push** — builds and pushes the Docker image to Docker Hub
+On every push to `main`, three jobs run in order:
+1. **test** — runs the Flask tests on a GitHub-hosted runner.
+2. **build-and-push** — builds the Docker image and pushes both the commit SHA tag and `latest` to Docker Hub.
+3. **deploy** — runs on the self-hosted Windows runner, updates `deployment/flask-app` in Docker Desktop Kubernetes to the exact commit SHA image, and waits for the rollout to complete.
 
-**Known limitation, by design:** `test_readyz` currently expects either a `200` or `503` response rather than asserting a live database exists, since GitHub Actions' runners have no Kubernetes cluster or Postgres instance available. A `503` in CI is the *correct*, expected outcome — the endpoint is doing its job.
+The deploy job requires Docker Desktop Kubernetes to be running on the runner machine, with the `docker-desktop` kubectl context and the base Kubernetes resources already created. Keep the self-hosted runner online. The deploy job updates the Flask image; it does not recreate the database or Kubernetes Secret.
 
 ## Deployment status (current)
 
-Deploy is manual, run locally against Docker Desktop's Kubernetes — GitHub Actions' cloud runners have no network path to a cluster running on a laptop. See "Planned: AWS EKS migration" below.
-
-```bash
-kubectl set image deployment/flask-app flask-app=sruthidoc07/flask-k8s-cicd:latest
-kubectl rollout status deployment/flask-app
-```
-
-## Planned: AWS EKS migration
-
-Moving the cluster to AWS EKS would make deploy fully automatable via a `KUBE_CONFIG` GitHub Secret and a re-added `deploy` job — no other pipeline logic changes required.
-
+Deployments to the local Docker Desktop cluster are automated after tests pass and the image is pushed. The first-time cluster setup remains manual. GitHub-hosted runners cannot reach a Kubernetes cluster running only on your laptop, so this deploy job intentionally runs on your self-hosted Windows runner.
 ## Local testing
 
 ```bash
 # Deploy everything
-kubectl apply -f k8s/postgres-secret.yaml
-kubectl apply -f k8s/postgres-pvc.yaml
-kubectl apply -f k8s/postgres-deployment.yaml
-kubectl apply -f k8s/postgres-service.yaml
+kubectl apply -f k8s/secret.yaml
+kubectl apply -f k8s/pvc.yaml
+kubectl apply -f k8s/db-deployment.yaml
+kubectl apply -f k8s/db-service.yaml
 kubectl apply -f k8s/deployment.yaml
 kubectl apply -f k8s/service.yaml
 
@@ -125,7 +116,7 @@ curl http://localhost:8080/readyz
 
 ## What I'd improve with more time
 
-- Complete the AWS EKS migration for fully automated deploy
+- Move the deployment target to AWS EKS when ready to use a remote cluster
 - Mock the database in `test_readyz`'s test instead of accepting either status code, for a more precise test
 - Add a staging namespace and promote images staging → prod
 - Add Prometheus/Grafana for real rollout metrics

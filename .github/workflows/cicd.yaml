@@ -46,4 +46,13 @@ jobs:
           tags: |
              ${{ env.IMAGE_NAME }}:${{github.sha }}
              ${{ env.IMAGE_NAME }}:latest
-
+  deploy:
+    name: Deploy to Docker k8s
+    needs: build-and-push
+    runs-on: [self-hosted,windows,x64]
+    steps:
+      - name: confirm docker desktop k8s is ava
+        shell: powershell
+        run:
+          $image = $env:IMAGE_NAME + ':' + $env:GITHUB_SHA
+          kubectl --contect docker-desktop set image deployment/flask0-app- "flask-app-$image"
