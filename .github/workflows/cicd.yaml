@@ -52,7 +52,13 @@ jobs:
     runs-on: [self-hosted,windows,x64]
     steps:
       - name: confirm docker desktop k8s is ava
-        shell: powershell
-        run:
-          $image = $env:IMAGE_NAME + ':' + $env:GITHUB_SHA
-          kubectl --contect docker-desktop set image deployment/flask0-app- "flask-app-$image"
+        shell: cmd
+        run: kubectl --context docker-desktop set nodes
+
+      - name: deploy image and waiting for rollout
+        shell: cmd
+        run: 
+          kubectl --context docker-desktop set image deployment/flask-app flask-app=%IMAGE_NAME%:%GITHUB_SHA%
+          if errorlevel 1 exit /b 1
+          kubectl --context docker-desktop rollout status deployment/flask-app --timeout=180s
+          if errorlevel 1 exit /b 1
