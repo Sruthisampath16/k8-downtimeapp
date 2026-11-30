@@ -53,7 +53,7 @@ jobs:
     steps:
       - name: confirm docker desktop k8s is ava
         shell: cmd
-        run: kubectl --context docker-desktop set nodes
+        run: kubectl --context docker-desktop get nodes
 
       - name: deploy image and waiting for rollout
         shell: cmd
