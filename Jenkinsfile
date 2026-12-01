@@ -13,7 +13,7 @@ pipeline{
                 bat 'python -m venv .venv'
 
                 echo 'Installing dependencies'
-                bat '.venv/bin/python -m pip install -r app/requirements.txt'
+                bat '.venv\\Scripts\\python.exe -m pip install -r app\\requirements.txt'
             }
         }
         stage('test'){
