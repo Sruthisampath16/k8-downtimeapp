@@ -1,7 +1,7 @@
 pipeline{
     agent any 
     environment {
-        IMAGE = 'sruthidoc07/flask-k8s-sever'
+        IMAGE = 'sruthidoc07/flask-k8s-cicd'
         TAG = "${env.GIT_COMMIT}"
     }
 
