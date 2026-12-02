@@ -3,6 +3,9 @@ name: cicd pipeline
 on:
   push:
     branches: [main]
+
+env:
+  IMAGE_NAME: sruthidoc07/flask-k8s-cicd
 jobs:
   test:
     runs-on: ubuntu-latest
