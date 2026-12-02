@@ -1,31 +1,32 @@
 pipeline{
     agent any 
+    environment {
+        IMAGE = 'sruthidoc07/flask-k8s-sever'
+        TAG = "${env.GIT_COMMIT.take(7)}"
+    }
 
     stages{
-        stage('checkout'){
+        stage('wait for image'){
             steps{
+                retry(20)
+                {
+                    sh 'curl -sf https://hub.docker.com/v2/repositories/$IMAGE/tags/$TAG> /dev/null || (sleep 30;exit 1)'
+                }
                 echo 'checking out scource code'
             }
-        }
-        stage('build'){
+        stage('deploy'){
             steps{
-                echo 'creating python virtual environment'
-                bat 'python -m venv .venv'
-
-                echo 'Installing dependencies'
-                bat '.venv\\Scripts\\python.exe -m pip install -r app\\requirements.txt'
-            }
-        }
-        stage('test'){
-            steps{
-                echo 'testing app'
-                bat '.venv/bin/python -m pytest app/test_app.py'
+                sh '''
+                 kubectl get nodes
+                 kubectl set image deployment/flask-app flask-app=%IMAGE%:%TAG%
+                 kubectl rollout status deployment/flask-app --timeout=180s
+                 '''
             }
         }
     }
     post{
-        success{echo 'runs sucessfully'}
-        failure{echo'check the output its failed'}
-        always{echo'pipeline is complete'}
+        success{echo 'piepeline runs sucessfully'}
+        failure{echo'pipeline failed,check the console'}
+        always{bat 'pipeline is complete'}
     }
 }

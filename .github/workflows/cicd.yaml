@@ -3,10 +3,6 @@ name: cicd pipeline
 on:
   push:
     branches: [main]
-
-env:
-  IMAGE_NAME: sruthidoc07/flask-k8s-cicd
-
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -23,13 +19,14 @@ jobs:
 
       - name: run tests
         run: pytest app/
+
   build-and-push:
     needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       
-      - name: set up dicker buildx
+      - name: set up docker buildx
         uses: docker/setup-buildx-action@v3
 
       - name: log in to dockerhub
@@ -46,21 +43,3 @@ jobs:
           tags: |
              ${{ env.IMAGE_NAME }}:${{github.sha }}
              ${{ env.IMAGE_NAME }}:latest
-  deploy:
-    name: Deploy to Docker k8s
-    needs: build-and-push
-    runs-on: [self-hosted,windows,x64]
-    steps:
-      - name: confirm docker desktop k8s is ava
-        shell: cmd
-        run: kubectl --context docker-desktop get nodes
-
-      - name: deploy image 
-        shell: cmd
-        run: 
-          kubectl --context docker-desktop set image deployment/flask-app flask-app=%IMAGE_NAME%:%GITHUB_SHA%
-      - name: wait for rollout
-        shell: cmd
-        run:
-          kubectl --context docker-desktop rollout status deployment/flask-app --timeout=180s
-       
