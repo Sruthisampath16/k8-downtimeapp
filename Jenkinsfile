@@ -27,6 +27,6 @@ pipeline{
     post{
         success{echo 'piepeline runs sucessfully'}
         failure{echo'pipeline failed,check the console'}
-        always{bat 'pipeline is complete'}
+        always{echo 'pipeline is complete'}
     }
 }
