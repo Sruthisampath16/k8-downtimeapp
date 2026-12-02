@@ -2,18 +2,17 @@ pipeline{
     agent any 
     environment {
         IMAGE = 'sruthidoc07/flask-k8s-sever'
-        TAG = "${env.GIT_COMMIT.take(7)}"
+        TAG = "${env.GIT_COMMIT}"
     }
 
     stages{
         stage('wait for image'){
-            steps{
-                retry(20)
-                {
-                    sh 'curl -sf https://hub.docker.com/v2/repositories/$IMAGE/tags/$TAG> /dev/null || (sleep 30;exit 1)'
+            steps {
+                retry(20){
+                    sh 'curl -sf https://hub.docker.com/v2/repositories/$IMAGE/tags/$TAG > /dev/null || (sleep 30; exit 1)'
                 }
-                echo 'checking out scource code'
             }
+        }
         stage('deploy'){
             steps{
                 sh '''
@@ -24,6 +23,7 @@ pipeline{
             }
         }
     }
+
     post{
         success{echo 'piepeline runs sucessfully'}
         failure{echo'pipeline failed,check the console'}
