@@ -13,7 +13,7 @@ pipeline{
                     env.Tag = scmVars.GIT_COMMIT
                     echo "Image tag is {env.TAG}"
                     if (!env.TAG){
-                        error "the tag is empty, cannot continue"
+                        error " tag is empty, cannot continue"
                     }
                 }
             }
