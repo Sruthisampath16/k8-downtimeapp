@@ -3,10 +3,21 @@ pipeline{
 
     environment {
         IMAGE = 'sruthidoc07/flask-k8s-cicd'
-        TAG = "${env.GIT_COMMIT}"
     }
 
     stages{
+            stage('checkout')
+            steps{
+                script{
+                    def scmVars = checkout scm
+                    env.Tag = scmVars.GIT_COMMIT
+                    echo "Image tag is {env.TAG}"
+                    if (!env.TAG){
+                        error "the tag is empty, cannot continue"
+                    }
+                }
+            }
+        }
         stage('wait for image'){
             steps {
                 retry(10){
