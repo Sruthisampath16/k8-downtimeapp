@@ -38,7 +38,7 @@ pipeline{
             steps{
                  bat 'kubectl get nodes'
                  bat 'kubectl set image deployment/flask-app flask-app=%IMAGE%:%$TAG%'
-                 bat 'kubectl rollout status deployment/flask-app --timeout=180s'
+                 bat 'kubectl rollout status deployment/flask-app --timeout=300s'
             }
         }
     }
