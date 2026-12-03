@@ -11,9 +11,10 @@ pipeline{
                 script{
                     def scmVars = checkout scm
                     env.Tag = scmVars.GIT_COMMIT
-                    echo."Image tag is {env.TAG}"
+                    
                     if (!env.TAG){
-                        error "the tag is empty, cannot continue"
+                        echo."Image tag is {env.TAG}"
+                        bat 'if "%TAG%==" exit 1'
                     }
                 }
             }
