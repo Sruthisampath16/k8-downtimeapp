@@ -6,14 +6,14 @@ pipeline{
     }
 
     stages{
-            stage('checkout')
+            stage('checkout'){
             steps{
                 script{
                     def scmVars = checkout scm
                     env.Tag = scmVars.GIT_COMMIT
-                    echo "Image tag is {env.TAG}"
+                    echo."Image tag is {env.TAG}"
                     if (!env.TAG){
-                        error " tag is empty, cannot continue"
+                        error "the tag is empty, cannot continue"
                     }
                 }
             }
