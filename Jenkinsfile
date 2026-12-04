@@ -3,34 +3,14 @@ pipeline{
 
     environment {
         IMAGE = 'sruthidoc07/flask-k8s-cicd'
-        TAG= ''
     }
 
     stages{
-        stage('tag'){
-            steps{
-                bat 'git rev-parse HEAD > tag.txt'
-                script{
-                    env.TAG = readfile("tag.txt").trim()
-                    if (!env.TAG){
-                        error 'TAG is empty, stopping'
-                    }
-                }
-                echo "Image tag: ${env.TAG}"
-            }
-        }
-        stage('wait for image'){
+        
+        stage('wait github'){
             steps {
-                retry(10){
-                    script{
-                        def rc = bat(returnStatus: true,
-                            script: '@curl.exe -sf https://hub.docker.com/v2/repositories/%IMAGE%/tags/%TAG% > NUL')
-                        if (rc!=0) {
-                            sleep 30
-                            error 'image not on docker hub'
-                        }
-                    }    
-                }
+                echo 'time to build and push'
+                sleep time 2; unit: MINUTES
             }
         }
 
