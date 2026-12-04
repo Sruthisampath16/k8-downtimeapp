@@ -9,8 +9,9 @@ pipeline{
     stages{
         stage('tag'){
             steps{
+                bat 'git rev-parse HEAD > tag.txt'
                 script{
-                    env.TAG = bat(returnStdout: true, script: '@git rev-parse HEAD').trim()
+                    env.TAG = readfile("tag.txt").trim()
                     if (!env.TAG){
                         error 'TAG is empty, stopping'
                     }
