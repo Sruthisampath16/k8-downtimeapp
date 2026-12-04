@@ -6,18 +6,10 @@ pipeline{
     }
 
     stages{
-        
-        stage('wait github'){
-            steps {
-                echo 'time to build and push'
-                sleep time: 2, unit: 'MINUTES'
-            }
-        }
-
         stage('deploy'){
             steps{
-                 bat 'kubectl get nodes'
-                 bat 'kubectl set image deployment/flask-app flask-app=%IMAGE%:%$TAG%'
+                sleep 180
+                 bat 'kubectl rollout restart deployment/flask-app'
                  bat 'kubectl rollout status deployment/flask-app --timeout=300s'
             }
         }
