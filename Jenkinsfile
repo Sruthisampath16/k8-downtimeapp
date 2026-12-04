@@ -16,7 +16,7 @@ pipeline{
     }
 
     post{
-        success{echo 'piepeline runs sucessfully'}
+        success{echo 'Yes! piepeline runs sucessfully'}
         failure{echo'pipeline failed,check the console'}
         always{echo 'pipeline is complete'}
     }
