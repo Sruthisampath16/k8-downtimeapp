@@ -10,7 +10,7 @@ pipeline{
         stage('wait github'){
             steps {
                 echo 'time to build and push'
-                sleep time 2; unit: MINUTES
+                sleep time: 2; unit: MINUTES
             }
         }
 
