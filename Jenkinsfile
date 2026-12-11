@@ -5,7 +5,7 @@ pipeline{
     }
     environment {
 
-        CLUSTER = 'flask-k8s'
+        CLUSTER = 'k8s'
         REGION = 'ap-south-1'
         DEPLOYMENT = 'flask-app'
 
