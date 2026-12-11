@@ -24,7 +24,7 @@ pipeline{
         stage('connect to cluster'){
             when { expression {params.DEPLOY} }
             steps{
-                sh 'aw eks update-kubeconfig --name $CLUSTER --region $REGION'
+                sh 'aws eks update-kubeconfig --name $CLUSTER --region $REGION'
                 sh 'kubectl get nodes'
             }
         }
